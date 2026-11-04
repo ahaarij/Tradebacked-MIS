@@ -75,8 +75,10 @@ if ($code -eq 0 -and (Test-Path $tmp)) {
     Move-Item -Path $tmp -Destination $dest -Force
     Set-Content $StampFile $hash
     Log "Published - dashboard.cred-desk.com updated"
+    Send-WhatsApp "[MIS Dashboard] Published from $($xlsx.Name) on $env:COMPUTERNAME"
 } else {
     Remove-Item $tmp -ErrorAction SilentlyContinue
     Log "Build FAILED for $($xlsx.Name); previous dashboard stays online"
+    Send-WhatsApp "[MIS Dashboard] Build FAILED on $env:COMPUTERNAME for $($xlsx.Name)"
     exit 1
 }
