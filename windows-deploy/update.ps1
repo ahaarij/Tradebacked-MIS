@@ -23,6 +23,7 @@ function Log([string]$m) {
     Write-Host $line
     Add-Content -Path $LogFile -Value $line
 }
+. "$PSScriptRoot\notify.ps1"
 
 # 1. git pull
 if (Test-Path "$GitDir\.git") {
@@ -34,6 +35,7 @@ if (Test-Path "$GitDir\.git") {
     if ($before -ne $after) {
         Log "Code updated - restarting tb-dashboard service"
         Restart-Service tb-dashboard -ErrorAction SilentlyContinue
+        Send-WhatsApp "[MIS] Updated $($before.Substring(0,7)) -> $($after.Substring(0,7)) on $env:COMPUTERNAME"
     }
 }
 
