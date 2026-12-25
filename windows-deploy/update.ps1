@@ -23,7 +23,9 @@ function Log([string]$m) {
     Write-Host $line
     Add-Content -Path $LogFile -Value $line
 }
-. "$PSScriptRoot\notify.ps1"
+# Alerts are optional: a missing or broken notify.ps1 must never stop a deploy.
+if (Test-Path "$PSScriptRoot\notify.ps1") { try { . "$PSScriptRoot\notify.ps1" } catch { } }
+if (-not (Get-Command Send-DeployAlert -ErrorAction SilentlyContinue)) { function Send-DeployAlert([string]$text) { } }
 
 # 1. git pull
 if (Test-Path "$GitDir\.git") {
@@ -35,7 +37,7 @@ if (Test-Path "$GitDir\.git") {
     if ($before -ne $after) {
         Log "Code updated - restarting tb-dashboard service"
         Restart-Service tb-dashboard -ErrorAction SilentlyContinue
-        Send-WhatsApp "[MIS] Updated $($before.Substring(0,7)) -> $($after.Substring(0,7)) on $env:COMPUTERNAME"
+        Send-DeployAlert "[MIS] Updated $($before.Substring(0,7)) -> $($after.Substring(0,7)) on $env:COMPUTERNAME"
     }
 }
 
@@ -75,10 +77,10 @@ if ($code -eq 0 -and (Test-Path $tmp)) {
     Move-Item -Path $tmp -Destination $dest -Force
     Set-Content $StampFile $hash
     Log "Published - dashboard.cred-desk.com updated"
-    Send-WhatsApp "[MIS Dashboard] Published from $($xlsx.Name) on $env:COMPUTERNAME"
+    Send-DeployAlert "[MIS Dashboard] Published from $($xlsx.Name) on $env:COMPUTERNAME"
 } else {
     Remove-Item $tmp -ErrorAction SilentlyContinue
     Log "Build FAILED for $($xlsx.Name); previous dashboard stays online"
-    Send-WhatsApp "[MIS Dashboard] Build FAILED on $env:COMPUTERNAME for $($xlsx.Name)"
+    Send-DeployAlert "[MIS Dashboard] Build FAILED on $env:COMPUTERNAME for $($xlsx.Name)"
     exit 1
 }

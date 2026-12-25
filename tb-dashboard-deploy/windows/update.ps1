@@ -13,7 +13,9 @@ $cfg    = Get-Content "$AppDir\config.json" -Raw | ConvertFrom-Json
 $logf   = "$AppDir\update.log"
 $stamp  = "$AppDir\.last_source.sha256"
 function Log([string]$m) { $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $m"; Write-Host $line; Add-Content $logf $line }
-. "$PSScriptRoot\notify.ps1"
+# Alerts are optional: a missing or broken notify.ps1 must never stop a deploy.
+if (Test-Path "$PSScriptRoot\notify.ps1") { try { . "$PSScriptRoot\notify.ps1" } catch { } }
+if (-not (Get-Command Send-DeployAlert -ErrorAction SilentlyContinue)) { function Send-DeployAlert([string]$text) { } }
 
 if (-not $Workbook) {
   # Newest by the later of creation (upload) time and last-write time; ignore Excel lock files
@@ -45,10 +47,10 @@ if ($code -eq 0 -and (Test-Path $tmp)) {
   if (Test-Path $dest) { [IO.File]::Replace($tmp, $dest, $null) } else { Move-Item $tmp $dest }
   Set-Content $stamp $hash
   Log "published dashboard from $(Split-Path $Workbook -Leaf)"
-  Send-WhatsApp "[MIS Dashboard] Published from $(Split-Path $Workbook -Leaf) on $env:COMPUTERNAME"
+  Send-DeployAlert "[MIS Dashboard] Published from $(Split-Path $Workbook -Leaf) on $env:COMPUTERNAME"
 } else {
   Remove-Item $tmp -ErrorAction SilentlyContinue
   Log "build FAILED for $(Split-Path $Workbook -Leaf); the previous dashboard is still online"
-  Send-WhatsApp "[MIS Dashboard] Build FAILED on $env:COMPUTERNAME for $(Split-Path $Workbook -Leaf)"
+  Send-DeployAlert "[MIS Dashboard] Build FAILED on $env:COMPUTERNAME for $(Split-Path $Workbook -Leaf)"
   exit 1
 }

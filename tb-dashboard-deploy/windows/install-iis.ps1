@@ -55,7 +55,7 @@ Step 'Copying dashboard files'
 New-Item -ItemType Directory -Force -Path $WebRoot, $AppDir, "$AppDir\inbox", "$AppDir\build" | Out-Null
 Copy-Item "$Pkg\site\index.html", "$Pkg\site\xlsx.full.min.js", "$Pkg\site\robots.txt" $WebRoot -Force
 Copy-Item "$Pkg\build\*" "$AppDir\build" -Recurse -Force
-Copy-Item "$PSScriptRoot\update.ps1" $AppDir -Force
+Copy-Item "$PSScriptRoot\update.ps1", "$PSScriptRoot\notify.ps1" $AppDir -Force
 @{ WebRoot = $WebRoot; Inbox = "$AppDir\inbox"; Python = $Python } |
   ConvertTo-Json | Set-Content "$AppDir\config.json" -Encoding UTF8
 
