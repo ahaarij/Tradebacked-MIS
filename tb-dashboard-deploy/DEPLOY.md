@@ -93,6 +93,13 @@ else is asked for their Windows username and password.
 with the finance team if convenient). A scheduled task publishes it within 15 minutes, or run
 `C:\TBDashboard\update.ps1`. Log: `C:\TBDashboard\update.log`.
 
+**5. Alerts (optional).** Each publish or failed build is texted to you on WhatsApp and iMessage
+through Photon, by `C:\TBDashboard\notify.ps1`. It reads these machine environment variables:
+`PHOTON_API_KEY`, `PHOTON_PROJECT_ID`, `PHOTON_WHATSAPP_SPACE_ID`, `PHOTON_WHATSAPP_SENDER_ID`,
+`PHOTON_IMESSAGE_SPACE_ID` and `PHOTON_IMESSAGE_SENDER_ID` (see the top of `windows/notify.ps1`).
+Without them nothing is sent and the dashboard still publishes. Alert problems are logged to
+`%ProgramData%\PhotonAlerts\notify.log`.
+
 ---
 
 ## C. Cloudflare Pages + Cloudflare Access (no server)
